@@ -1,0 +1,85 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Workout Plan Model
+model WorkoutPlan {
+  id          Int        @id @default(autoincrement())
+  name        String     @db.VarChar(255)
+  advice      String?    @db.Text
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  // Relations
+  days WorkoutDay[]
+
+  @@map("workout_plans")
+}
+
+// Workout Day Model
+model WorkoutDay {
+  id            Int        @id @default(autoincrement())
+  workoutPlanId Int
+  dayNumber     Int
+  muscleGroup   String?    @db.VarChar(100)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  // Relations
+  workoutPlan WorkoutPlan @relation(fields: [workoutPlanId], references: [id], onDelete: Cascade)
+  exercises   Exercise[]
+
+  @@unique([workoutPlanId, dayNumber])
+  @@map("workout_days")
+}
+
+// Exercise Model
+model Exercise {
+  id           Int        @id @default(autoincrement())
+  workoutDayId Int
+  name         String     @db.VarChar(255)
+  sets         Int?
+  reps         String?    @db.VarChar(50)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  // Relations
+  workoutDay WorkoutDay @relation(fields: [workoutDayId], references: [id], onDelete: Cascade)
+
+  @@map("exercises")
+}
+
+// Availability Model - Stores available time slots
+model Availability {
+  id          Int        @id @default(autoincrement())
+  sessionName String     @db.VarChar(255)
+  startTime   String     @db.VarChar(50)  // e.g., "11:30 AM"
+  endTime     String     @db.VarChar(50)  // e.g., "11:45 AM"
+  dates       String[]   // Array of dates (stored as ISO date strings)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@map("availabilities")
+}
+
+// User Model - Stores user authentication and profile data
+model User {
+  id        Int      @id @default(autoincrement())
+  googleId  String   @unique
+  email     String   @unique
+  name      String
+  picture   String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
